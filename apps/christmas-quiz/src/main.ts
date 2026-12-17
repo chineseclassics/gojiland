@@ -1,3 +1,8 @@
+import '@fontsource/fredoka/500.css';
+import '@fontsource/fredoka/600.css';
+import '@fontsource/fredoka/700.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
 import './styles.css';
 import {
   ACCESSORIES,
@@ -45,6 +50,13 @@ type Screen =
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const playerId = getPlayerId();
+const assetBase = import.meta.env.BASE_URL;
+document.documentElement.style.setProperty('--cq-bg', `url("${assetBase}bg-festive.webp")`);
+document.documentElement.style.setProperty('--cq-lights', `url("${assetBase}lights.webp")`);
+document.documentElement.style.setProperty(
+  '--cq-ornaments',
+  `url("${assetBase}ornaments.webp")`,
+);
 
 let screen: Screen = 'nickname';
 let nickname = loadNickname().nickname;
@@ -119,12 +131,26 @@ function maybeGrantRewards() {
   rewarded = true;
 }
 
-function shell(body: string): string {
-  return `<div class="shell flash">${body}${
-    toast
-      ? `<div class="toast ${toastBad ? 'bad' : ''}">${escapeHtml(toast)}</div>`
-      : ''
-  }</div>`;
+function heroBlock(titleHtml: string): string {
+  return `<div class="hero">
+    <img src="${import.meta.env.BASE_URL}hero-banner.webp" alt="" />
+    <div class="hero-scrim"><h1 class="brand">${titleHtml}</h1></div>
+  </div>`;
+}
+
+function shell(body: string, opts?: { heroTitle?: string }): string {
+  const hero = opts?.heroTitle ? heroBlock(opts.heroTitle) : '';
+  return `<div class="scene">
+    <div class="lights" aria-hidden="true"></div>
+    <div class="float-ornament a" aria-hidden="true"></div>
+    <div class="float-ornament b" aria-hidden="true"></div>
+    <div class="float-ornament c" aria-hidden="true"></div>
+    <div class="shell flash">${hero}${body}${
+      toast
+        ? `<div class="toast ${toastBad ? 'bad' : ''}">${escapeHtml(toast)}</div>`
+        : ''
+    }</div>
+  </div>`;
 }
 
 function escapeHtml(s: string): string {
@@ -136,9 +162,9 @@ function escapeHtml(s: string): string {
 }
 
 function renderNickname() {
-  return shell(`
-    <h1 class="brand">Christmas <span>Quiz</span></h1>
-    <p class="lede">A Christmas party quiz for friends and family.</p>
+  return shell(
+    `
+    <p class="lede">A bright Christmas party quiz for friends and family.</p>
     <div class="stack">
       <label>Your nickname
         <input id="nick" type="text" maxlength="16" value="${escapeHtml(nickname)}" placeholder="e.g. Goji" />
@@ -149,7 +175,9 @@ function renderNickname() {
       </label>
       <button class="btn" id="nick-go">Continue</button>
     </div>
-  `);
+  `,
+    { heroTitle: 'Christmas <span>Quiz</span>' },
+  );
 }
 
 function renderRoomSize() {
@@ -160,7 +188,7 @@ function renderRoomSize() {
   ];
   return shell(`
     <h1 class="brand">Pick a <span>room</span></h1>
-    <p class="lede">How many friends might join?</p>
+    <p class="lede">How big should the Christmas party be?</p>
     <div class="choice-grid">
       ${opts
         .map(
@@ -204,9 +232,9 @@ function renderTutorial() {
 }
 
 function renderHome() {
-  return shell(`
-    <h1 class="brand">Christmas <span>Quiz</span></h1>
-    <p class="lede">Hi ${escapeHtml(nickname)}! Money: <strong>${loadMoney()}</strong></p>
+  return shell(
+    `
+    <p class="lede">Hi ${escapeHtml(nickname)}! Coins in your pocket: <strong>${loadMoney()}</strong></p>
     <div class="stack">
       <button class="btn" id="host-btn">I am the host — create room</button>
       <div class="panel stack">
@@ -215,9 +243,11 @@ function renderHome() {
         </label>
         <button class="btn secondary" id="join-btn">Join room</button>
       </div>
-      <button class="btn ghost" id="shop-btn">Buy clothes with saved money</button>
+      <button class="btn gold" id="shop-btn">Visit the little shop</button>
     </div>
-  `);
+  `,
+    { heroTitle: 'Christmas <span>Quiz</span>' },
+  );
 }
 
 function renderShop() {
