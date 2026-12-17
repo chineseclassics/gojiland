@@ -126,35 +126,39 @@ body::after {
 
 .float-ornament {
   position: absolute;
-  width: 72px;
-  height: 72px;
-  background: var(--cq-ornaments) center / cover;
-  border-radius: 18px;
-  box-shadow: var(--shadow);
+  width: 88px;
+  height: 88px;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 10px 16px rgba(80, 40, 90, 0.22));
   pointer-events: none;
   z-index: 2;
   animation: bob 3.6s var(--ease-out) infinite;
 }
 
 .float-ornament.a {
-  top: 48px;
-  left: -8px;
+  top: 36px;
+  left: -18px;
+  background-image: var(--cq-cane);
   animation-delay: 0s;
 }
 
 .float-ornament.b {
-  top: 120px;
-  right: -10px;
-  width: 64px;
-  height: 64px;
+  top: 100px;
+  right: -16px;
+  width: 80px;
+  height: 80px;
+  background-image: var(--cq-bell);
   animation-delay: 0.8s;
 }
 
 .float-ornament.c {
-  bottom: 24px;
-  left: 8px;
-  width: 56px;
-  height: 56px;
+  bottom: 18px;
+  left: -6px;
+  width: 74px;
+  height: 74px;
+  background-image: var(--cq-gift);
   animation-delay: 1.4s;
 }
 
@@ -236,10 +240,26 @@ body::after {
 .hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(42, 24, 64, 0.05), rgba(42, 24, 64, 0.35));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 248, 239, 0.05) 20%,
+    rgba(42, 24, 64, 0.18) 55%,
+    rgba(42, 24, 64, 0.55) 100%
+  );
   display: grid;
   align-content: end;
-  padding: 1rem 1.1rem;
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.hero-scrim .brand {
+  color: #fffdf8;
+  text-shadow:
+    0 2px 0 rgba(42, 24, 64, 0.35),
+    0 8px 24px rgba(42, 24, 64, 0.35);
+}
+
+.hero-scrim .brand span {
+  color: #ffd56a;
 }
 
 @keyframes hero-in {

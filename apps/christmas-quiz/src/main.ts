@@ -53,10 +53,9 @@ const playerId = getPlayerId();
 const assetBase = import.meta.env.BASE_URL;
 document.documentElement.style.setProperty('--cq-bg', `url("${assetBase}bg-festive.webp")`);
 document.documentElement.style.setProperty('--cq-lights', `url("${assetBase}lights.webp")`);
-document.documentElement.style.setProperty(
-  '--cq-ornaments',
-  `url("${assetBase}ornaments.webp")`,
-);
+document.documentElement.style.setProperty('--cq-cane', `url("${assetBase}ornament-cane.webp")`);
+document.documentElement.style.setProperty('--cq-bell', `url("${assetBase}ornament-bell.webp")`);
+document.documentElement.style.setProperty('--cq-gift', `url("${assetBase}ornament-gift.webp")`);
 
 let screen: Screen = 'nickname';
 let nickname = loadNickname().nickname;
