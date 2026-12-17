@@ -63,5 +63,18 @@
     "featured": true,
     "url": "https://goji.land/bakers/",
     "accent": "#e39a4b"
+  },
+  {
+    "id": "christmas-quiz",
+    "title": "Christmas Quiz",
+    "titleEn": "Christmas Quiz",
+    "description": "聖誕答題派對：進房間、打扮角色、出題，再玩經典、工作室、賽跑、冰山、打雪球、咖啡店與 Hack 七種模式。",
+    "descriptionEn": "A Christmas quiz party: join a room, dress up, write questions, and play seven festive modes.",
+    "subject": "Play",
+    "ageRange": "7–12",
+    "status": "published",
+    "featured": true,
+    "url": "https://goji.land/christmas-quiz/",
+    "accent": "#c23b2e"
   }
 ]

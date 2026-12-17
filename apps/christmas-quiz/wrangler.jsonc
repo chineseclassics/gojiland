@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gojiland-christmas-quiz",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-06-12",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": ".worker-dist",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "single-page-application"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QUIZ_ROOM",
+        "class_name": "QuizRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["QuizRoom"]
+    }
+  ],
+  "routes": [
+    { "pattern": "goji.land/christmas-quiz*", "zone_name": "goji.land" },
+    { "pattern": "www.goji.land/christmas-quiz*", "zone_name": "goji.land" }
+  ]
+}
