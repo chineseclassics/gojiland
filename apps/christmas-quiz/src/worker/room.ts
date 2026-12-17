@@ -59,6 +59,23 @@ const GUEST_ORDERS = [
   'Sew a tiny scarf!',
 ];
 
+interface PersistedRoom {
+  created: boolean;
+  code: string;
+  size: RoomSize;
+  phase: Phase;
+  mode: GameMode | null;
+  hostId: string | null;
+  players: PlayerRec[];
+  questions: Question[];
+  questionIndex: number;
+  questionStartedAt: number | null;
+  guestOrder: string | null;
+  winners: string[];
+  message: string;
+  roundEndsAt: number | null;
+}
+
 export class QuizRoom extends DurableObject<Env> {
   private phase: Phase = 'lobby';
   private size: RoomSize = 'small';
@@ -76,16 +93,61 @@ export class QuizRoom extends DurableObject<Env> {
   private roundEndsAt: number | null = null;
   private created = false;
   private hackBoxCache = new Map<string, Array<'money' | 'hack'>>();
+  private ready: Promise<void>;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    this.ready = this.ctx.blockConcurrencyWhile(async () => {
+      await this.hydrate();
+    });
     this.ctx.getWebSockets().forEach((ws) => {
       const meta = ws.deserializeAttachment() as ConnMeta | null;
       if (meta?.playerId) this.sessions.set(ws, meta);
     });
   }
 
+  private async hydrate() {
+    const saved = await this.ctx.storage.get<PersistedRoom>('room');
+    if (!saved?.created) return;
+    this.created = true;
+    this.code = saved.code;
+    this.size = saved.size;
+    this.phase = saved.phase;
+    this.mode = saved.mode;
+    this.hostId = saved.hostId;
+    this.players = new Map((saved.players || []).map((p) => [p.id, p]));
+    this.questions = saved.questions || [];
+    this.questionIndex = saved.questionIndex || 0;
+    this.questionStartedAt = saved.questionStartedAt;
+    this.guestOrder = saved.guestOrder;
+    this.winners = saved.winners || [];
+    this.message = saved.message || '';
+    this.roundEndsAt = saved.roundEndsAt;
+  }
+
+  private async persist() {
+    if (!this.created) return;
+    const data: PersistedRoom = {
+      created: this.created,
+      code: this.code,
+      size: this.size,
+      phase: this.phase,
+      mode: this.mode,
+      hostId: this.hostId,
+      players: [...this.players.values()],
+      questions: this.questions,
+      questionIndex: this.questionIndex,
+      questionStartedAt: this.questionStartedAt,
+      guestOrder: this.guestOrder,
+      winners: this.winners,
+      message: this.message,
+      roundEndsAt: this.roundEndsAt,
+    };
+    await this.ctx.storage.put('room', data);
+  }
+
   async fetch(request: Request): Promise<Response> {
+    await this.ready;
     const url = new URL(request.url);
 
     if (url.pathname.endsWith('/create') && request.method === 'POST') {
@@ -97,7 +159,12 @@ export class QuizRoom extends DurableObject<Env> {
       this.code = body.code;
       this.size = body.size;
       this.phase = 'lobby';
+      this.hostId = null;
+      this.players.clear();
+      this.questions = [];
+      this.mode = null;
       this.message = 'Waiting for friends…';
+      await this.persist();
       return Response.json({ ok: true, code: this.code, size: this.size });
     }
 
@@ -809,6 +876,7 @@ export class QuizRoom extends DurableObject<Env> {
   }
 
   private broadcastState() {
+    void this.persist();
     const payload: ServerMessage = { type: 'state', state: this.publicState() };
     const raw = JSON.stringify(payload);
     for (const ws of this.sessions.keys()) {

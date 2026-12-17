@@ -18,9 +18,14 @@ export async function createRoom(size: RoomSize): Promise<{ code: string; size: 
   return { code: data.code, size: data.size };
 }
 
-export async function roomInfo(code: string): Promise<{ ok: boolean; hasHost?: boolean }> {
+export async function roomInfo(
+  code: string,
+): Promise<{ ok: boolean; hasHost?: boolean; error?: string }> {
   const res = await fetch(`${apiBase()}/api/room/info?code=${encodeURIComponent(code)}`);
-  return (await res.json()) as { ok: boolean; hasHost?: boolean };
+  if (!res.ok) {
+    return { ok: false, error: `Lookup failed (${res.status})` };
+  }
+  return (await res.json()) as { ok: boolean; hasHost?: boolean; error?: string };
 }
 
 export type NetHandlers = {

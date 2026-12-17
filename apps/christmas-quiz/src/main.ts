@@ -746,16 +746,24 @@ function bind() {
   });
 
   document.querySelector('#join-btn')?.addEventListener('click', async () => {
-    const code = document.querySelector<HTMLInputElement>('#join-code')!.value.trim();
+    const code = document
+      .querySelector<HTMLInputElement>('#join-code')!
+      .value.replace(/\D/g, '')
+      .slice(0, 4);
     if (!/^\d{4}$/.test(code)) {
-      toast = 'Enter a 4-digit code';
+      toast = 'Enter a 4-digit room code';
       toastBad = true;
       render();
       return;
     }
     try {
       const info = await roomInfo(code);
-      if (!info.ok) throw new Error('Room not found');
+      if (!info.ok) {
+        throw new Error('Room not found. Ask the host to create the room again.');
+      }
+      if (!info.hasHost) {
+        throw new Error('Host is still opening the room. Wait a second and try again.');
+      }
       roomCode = code;
       asHost = false;
       rewarded = false;
